@@ -88,6 +88,12 @@ describe('#201 — faf_init follows faf init\'s folder rules (fake HOME)', () =>
   test('FAF_ALLOWED_ROOTS, when set, is honoured', async () => {
     process.env.FAF_ALLOWED_ROOTS = work;
     try {
+      // projectName: refused before ~/Projects is created
+      fs.rmSync(path.join(home, 'Projects'), { recursive: true, force: true });
+      const named: any = await init({ projectName: 'named-app' });
+      expect(textOf(named)).toContain('PATH DENIED');
+      expect(fs.existsSync(path.join(home, 'Projects'))).toBe(false);
+
       const r: any = await init({ path: '~/Projects/outside-roots' });
       expect(textOf(r)).toContain('PATH DENIED');
       expect(fs.existsSync(path.join(home, 'Projects', 'outside-roots'))).toBe(false);

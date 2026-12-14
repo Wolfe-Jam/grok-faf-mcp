@@ -14,7 +14,7 @@ import { evaluateGate, GATE_DEFAULTS, frcEnabled, estimateTokens } from '../frc/
 import { parseFaf, listSections, getSection } from '../frc/retrieve.js';
 import { parseFafm, selectFacts, summarizeMemory, type MemoryFact } from '../frc/memory.js';
 import { VERSION } from '../version';
-import { resolveProjectPath, ensureProjectsDirectory } from '../utils/path-resolver';
+import { resolveProjectPath } from '../utils/path-resolver';
 import { getRAGIntegrator } from '../rag/index.js';
 import { runRefreshBlend, type RefreshMode } from '../orchestrator/refresh-blend';
 import { RefreshReceiptsLog } from '../telemetry/refresh-receipts';
@@ -1686,8 +1686,8 @@ export class FafToolHandler {
           : explicitPath;
         targetDir = path.resolve(expandedPath);
       } else if (args?.projectName) {
-        // Use Projects convention with provided name
-        ensureProjectsDirectory();
+        // Use Projects convention with provided name (~/Projects is created
+        // with the project folder, after the checks below)
         const resolution = resolveProjectPath(args.projectName);
         targetDir = resolution.projectPath;
       } else {

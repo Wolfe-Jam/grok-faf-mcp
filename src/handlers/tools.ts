@@ -14,7 +14,7 @@ import { evaluateGate, GATE_DEFAULTS, frcEnabled, estimateTokens } from '../frc/
 import { parseFaf, listSections, getSection } from '../frc/retrieve.js';
 import { parseFafm, selectFacts, summarizeMemory, type MemoryFact } from '../frc/memory.js';
 import { VERSION } from '../version';
-import { resolveProjectPath, ensureProjectsDirectory } from '../utils/path-resolver';
+import { resolveProjectPath } from '../utils/path-resolver';
 import { getRAGIntegrator } from '../rag/index.js';
 import { runRefreshBlend, type RefreshMode } from '../orchestrator/refresh-blend';
 import { RefreshReceiptsLog } from '../telemetry/refresh-receipts';
@@ -1685,20 +1685,11 @@ export class FafToolHandler {
           ? path.join(os.homedir(), explicitPath.slice(1))
           : explicitPath;
         targetDir = path.resolve(expandedPath);
-        // Ensure directory exists
-        if (!fs.existsSync(targetDir)) {
-          fs.mkdirSync(targetDir, { recursive: true });
-        }
       } else if (args?.projectName) {
-        // Use Projects convention with provided name
-        ensureProjectsDirectory();
+        // Use Projects convention with provided name (~/Projects is created
+        // with the project folder, after the checks below)
         const resolution = resolveProjectPath(args.projectName);
         targetDir = resolution.projectPath;
-
-        // Ensure project directory exists
-        if (!fs.existsSync(targetDir)) {
-          fs.mkdirSync(targetDir, { recursive: true });
-        }
       } else {
         // No projectName arg → init in the user's CURRENT shell cwd, not the
         // engine adapter's frozen anchor. Same fix as `handleFafRefresh` (#104):
@@ -1706,6 +1697,38 @@ export class FafToolHandler {
         // dir findBestWorkingDirectory() resolved at server-construction time.
         // Init writing to the wrong dir is high-blast-radius silent drift.
         targetDir = process.cwd();
+      }
+
+      // The same folder rules as `faf init` (faf-cli is the source of truth),
+      // all checked before any folder is created:
+      const refuse = (text: string): CallToolResult => ({
+        content: [{ type: 'text', text: `🚀 Grok FAF Initialization:\n\n❌ ${text}` }],
+        isError: true,
+      });
+      // 1. FAF_ALLOWED_ROOTS, when set, is honoured (through symlinks).
+      try {
+        targetDir = confinePath(targetDir);
+      } catch (err) {
+        if (err instanceof PathConfinementError) return this.pathDeniedResult(err);
+        throw err;
+      }
+      // 2. Never the home folder or / (faf-cli isNonProjectRoot).
+      const { isNonProjectRoot, projectRootProblem } = await fafCli;
+      if (isNonProjectRoot(targetDir)) {
+        return refuse(`${targetDir} is your home folder or the filesystem root, not a project, so nothing was written. Pass path: the project's folder, e.g. ~/Projects/my-app.`);
+      }
+      // 3. A new project.faf goes only in a project's root folder (faf-cli
+      //    projectRootProblem, 8.16): a new folder outside a git repo is a
+      //    root; a subfolder of a repo without its own manifest is not. A file
+      //    already there is the user's (force replaces it).
+      if (!fs.existsSync(path.join(targetDir, 'project.faf')) && !fs.existsSync(path.join(targetDir, '.faf'))) {
+        const problem = projectRootProblem(targetDir);
+        if (problem !== null) return refuse(`${problem} Nothing was changed.`);
+      }
+      // Create the folder when it isn't there: how a new project starts from a
+      // host with no `cd`.
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
       }
 
       const fafPath = path.join(targetDir, 'project.faf');
@@ -1728,10 +1751,6 @@ export class FafToolHandler {
       // string) scored ~0% whatever it claimed.
       const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, scoreText } = await fafCli;
       const fresh = assembleFreshFaf(targetDir) as Record<string, any>;
-      const description = typeof args?.description === 'string' ? args.description.trim() : '';
-      if (description && fresh.project && typeof fresh.project === 'object' && !fresh.project.goal) {
-        fresh.project.goal = description;
-      }
       writeFaf(fafPath, fresh as any, { replace: args?.force === true });
       const scored = scoreFafYaml(readFafRaw(fafPath));
       const type = fresh.project?.type ? ` (type: ${fresh.project.type})` : '';

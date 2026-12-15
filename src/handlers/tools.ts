@@ -1749,16 +1749,26 @@ export class FafToolHandler {
       // 12 enterprise slotignored markers), scoreFafYaml gives the real
       // always-33 score. The legacy template (no faf_version, `project:` as a
       // string) scored ~0% whatever it claimed.
-      const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, scoreText } = await fafCli;
+      const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, scoreText, suggestIntent, suggestionNote } = await fafCli;
       const fresh = assembleFreshFaf(targetDir) as Record<string, any>;
       writeFaf(fafPath, fresh as any, { replace: args?.force === true });
       const scored = scoreFafYaml(readFafRaw(fafPath));
       const type = fresh.project?.type ? ` (type: ${fresh.project.type})` : '';
 
+      // #190: the goal and six W's are the user's (faf-cli 8.10.0). faf-cli's
+      // suggestions from the repo are listed with their source for the user to
+      // confirm; nothing here writes them.
+      const suggested = Object.entries(suggestIntent(targetDir, fresh) as Record<string, { value: string; source: string } | undefined>)
+        .filter((e): e is [string, { value: string; source: string }] => Boolean(e[1]));
+      const note = suggestionNote(targetDir, fresh);
+      const suggestionText = note
+        ? `\n\n${note}:\n${suggested.map(([slot, s]) => `  • ${slot}: "${s.value}" (from ${s.source})`).join('\n')}\nNot written: ask the user to confirm each one.`
+        : '';
+
       return {
         content: [{
           type: 'text',
-          text: `🚀 Grok FAF Initialization:\n\n✅ Created project.faf in ${targetDir}${type}\nScore: ${scoreText(scored)} (always-33)\n💡 faf_score shows every slot; fill the empty ones to reach ✪ 100%.`
+          text: `🚀 Grok FAF Initialization:\n\n✅ Created project.faf in ${targetDir}${type}\nScore: ${scoreText(scored)} (always-33)\n💡 faf_score shows every slot; fill the empty ones to reach ✪ 100%.${suggestionText}`
         }]
       };
     } catch (error: any) {

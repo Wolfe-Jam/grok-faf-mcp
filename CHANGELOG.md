@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`faf_init` offers faf-cli's suggestions** ([#190](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/190)): after writing project.faf, the reply lists each suggestion for the goal and six W's that faf-cli found in the repo (README.md, package.json, …), with its source. None is written: the user confirms each one.
+
 ### Changed
 
 - **`faf_init` follows `faf init`'s folder rules** ([#201](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/201)), all checked before any folder is created: `FAF_ALLOWED_ROOTS` is honoured when set; the home folder and `/` are refused, with a path to pass instead; a new project.faf goes only in a project's root folder (faf-cli's `projectRootProblem`): a new folder outside a git repo is fine, a subfolder of a repo without its own manifest is refused. A missing folder is still created. The undeclared `description` argument no longer writes `project.goal`: the goal is yours to confirm, as in faf-cli. Thanks to Tongzhao Liu, whose report surfaced this.

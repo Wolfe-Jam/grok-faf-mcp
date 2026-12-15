@@ -247,7 +247,7 @@ export class FafToolHandler {
         },
         {
           name: 'faf_init',
-          description: 'Create a project.faf — the IANA-registered context file (application/vnd.faf+yaml) that gives Grok persistent project DNA (stack, structure, intent) in one portable file, so an agent reads the whole project cold each session instead of re-discovering it. Writes project.faf to the target directory (created if missing) and refuses to overwrite an existing context file unless `force` is set. Run once at project start, or with `force` to regenerate, then call faf_score to check readiness. Returns a text confirmation with the written file path and the detected project type.',
+          description: 'Create a project.faf — the IANA-registered context file (application/vnd.faf+yaml) that gives Grok persistent project DNA (stack, structure, intent) in one portable file, so an agent reads the whole project cold each session instead of re-discovering it. Writes project.faf to the target directory (created if missing) and refuses to overwrite an existing context file unless `force` is set. Run once at project start, or with `force` to regenerate, then call faf_score to check readiness. Returns a text confirmation with the written file path and the detected project type, plus any suggestions faf-cli finds in the repo for the goal and six W\'s, each with its source. None is written: ask the user to confirm each one.',
           annotations: {
             title: 'Initialize project.faf',
             readOnlyHint: false,
@@ -1758,12 +1758,21 @@ export class FafToolHandler {
       // #190: the goal and six W's are the user's (faf-cli 8.10.0). faf-cli's
       // suggestions from the repo are listed with their source for the user to
       // confirm; nothing here writes them.
-      const suggested = Object.entries(suggestIntent(targetDir, fresh) as Record<string, { value: string; source: string } | undefined>)
-        .filter((e): e is [string, { value: string; source: string }] => Boolean(e[1]));
-      const note = suggestionNote(targetDir, fresh);
-      const suggestionText = note
-        ? `\n\n${note}:\n${suggested.map(([slot, s]) => `  • ${slot}: "${s.value}" (from ${s.source})`).join('\n')}\nNot written: ask the user to confirm each one.`
-        : '';
+      // Grok has no faf_go tool, so faf-cli's pointer at 'faf go' is dropped.
+      // Optional: project.faf is already written, so a failure here never
+      // turns the reply into an error.
+      let suggestionText = '';
+      try {
+        const suggested = Object.entries(suggestIntent(targetDir, fresh) as Record<string, { value: string; source: string } | undefined>)
+          .filter((e): e is [string, { value: string; source: string }] => Boolean(e[1]));
+        const note = suggestionNote(targetDir, fresh);
+        if (note && suggested.length > 0) {
+          const lead = note.replace(/ — confirm (them|it) in 'faf go'$/, '');
+          suggestionText = `\n\n${lead}:\n${suggested.map(([slot, s]) => `  • ${slot}: "${s.value}" (from ${s.source})`).join('\n')}\nNot written: ask the user to confirm each one.`;
+        }
+      } catch {
+        suggestionText = '';
+      }
 
       return {
         content: [{

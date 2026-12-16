@@ -1,5 +1,5 @@
 <!-- faf: grok-faf-mcp | TypeScript | mcp-server | First MCP server for Grok — URL-based AI context, FAST⚡️AF -->
-<!-- faf: doc=changelog | latest=v2.2.4 | canonical=project.faf | family=FAF -->
+<!-- faf: doc=changelog | latest=v2.3.0 | canonical=project.faf | family=FAF -->
 
 # Changelog
 
@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-16 — The Project Root Edition
+
+**faf_init writes a new project.faf only in a project's root folder and offers faf-cli's suggestions for you to confirm; faf-cli 8.17.0 inside.**
+
 ### Added
 
 - **`faf_init` offers faf-cli's suggestions** ([#190](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/190)): after writing project.faf, the reply lists each suggestion for the goal and six W's that faf-cli found in the repo (README.md, package.json, …), with its source. None is written: the user confirms each one.
@@ -18,7 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`faf_init` follows `faf init`'s folder rules** ([#201](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/201)), all checked before any folder is created: `FAF_ALLOWED_ROOTS` is honoured when set; the home folder and `/` are refused, with a path to pass instead; a new project.faf goes only in a project's root folder (faf-cli's `projectRootProblem`): a new folder outside a git repo is fine, a subfolder of a repo without its own manifest is refused. A missing folder is still created. The undeclared `description` argument no longer writes `project.goal`: the goal is yours to confirm, as in faf-cli. Thanks to Tongzhao Liu, whose report surfaced this.
 - **`faf_write` follows the same root rule.** A new project.faf, `.faf` or `project.fafm` in a subfolder of a repo without its own manifest is refused and nothing is written, as `faf_init` refuses it.
-- **faf-cli `^8.17.0` inside** (was `^8.5.0`).
+- **faf-cli `^8.17.0` inside** (was `^8.5.0`). `faf_init` names the project from its own manifest on every stack, writes the build, test and lint commands the repo declares, and types an MCP server `mcp-stateless` or `mcp-database` from its dependencies.
+
+- **npm releases publish through OIDC Trusted Publishing**, from `publish-npm.yml` on a GitHub release, with a provenance statement; no npm token in the repo.
+
+### Fixed
+
+- **`faf_read` says what it reads:** a file inside the project folder or the temp folder (or `FAF_ALLOWED_ROOTS`). Its description said any file on the local filesystem; the server has refused other paths since 1.5.3.
 
 ## [2.2.4] - 2026-11-05 — The Instructions Edition
 

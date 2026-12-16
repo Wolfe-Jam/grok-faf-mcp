@@ -8,6 +8,7 @@ import * as os from 'os';
 import * as path from 'path';
 import type { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { confineFileOp, PathConfinementError } from '../utils/safe-path';
+import { fafCli } from '../utils/faf-cli-bridge.js';
 
 /**
  * Security validator for file paths
@@ -456,6 +457,20 @@ export async function handleFafWrite(args: unknown): Promise<CallToolResult> {
         }],
         isError: true
       };
+    }
+
+    // A new project.faf, .faf or project.fafm goes only in a project's root
+    // folder (faf-cli isRootOnlyFafName + projectRootProblem, 8.16), as
+    // faf_init writes it.
+    const { isRootOnlyFafName, projectRootProblem } = await fafCli;
+    if (!resolved.exists && isRootOnlyFafName(path.basename(filePath))) {
+      const problem = projectRootProblem(path.dirname(filePath));
+      if (problem !== null) {
+        return {
+          content: [{ type: 'text', text: `❌ ${problem} Nothing was written.` }],
+          isError: true,
+        };
+      }
     }
 
     // Create directory if needed (all checks above ran on the resolved path).

@@ -295,6 +295,9 @@ describe('TRUST SEAL — faf_write behaviour: existing context files need overwr
 
   test('a new project.faf / CLAUDE.md is created without overwrite', async () => {
     fs.mkdirSync(path.join(proj, 'fresh'));
+    // proj is a git repo: a new project.faf goes only in a package's root
+    // folder (the root rule), so fresh/ carries its own manifest.
+    fs.writeFileSync(path.join(proj, 'fresh', 'package.json'), '{"name":"fresh","version":"1.0.0"}');
     const a = await write({ path: 'fresh/project.faf', content: 'project:\n  name: fresh\n' });
     const b = await write({ path: 'fresh/CLAUDE.md', content: '# fresh\n' });
     expect(a.isError).toBeFalsy();

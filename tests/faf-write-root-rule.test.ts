@@ -48,6 +48,28 @@ describe('faf_write — a new project.faf only in a project root', () => {
     });
   }
 
+  test('the refusal names the file it did not create', async () => {
+    const r: any = await handleFafWrite({ path: path.join(sub, 'project.fafm'), content: FAF });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toContain('project.fafm');
+  });
+
+  test('an existing project.faf in a subfolder is still replaced with overwrite: true', async () => {
+    const target = path.join(sub, 'project.faf');
+    fs.writeFileSync(target, 'faf_version: 3.0\nproject:\n  name: old\n');
+    const r: any = await handleFafWrite({ path: target, content: FAF, overwrite: true });
+    expect(r.isError).toBeFalsy();
+    expect(fs.readFileSync(target, 'utf8')).toContain('tide-api');
+    fs.rmSync(target);
+  });
+
+  test('a new folder outside git is still written', async () => {
+    const target = path.join(base, 'new-app', 'project.faf');
+    const r: any = await handleFafWrite({ path: target, content: FAF });
+    expect(r.isError).toBeFalsy();
+    expect(fs.existsSync(target)).toBe(true);
+  });
+
   test('other files in the subfolder are still written', async () => {
     const target = path.join(sub, 'notes.md');
     const r: any = await handleFafWrite({ path: target, content: '# notes\n' });

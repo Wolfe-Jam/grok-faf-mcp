@@ -464,7 +464,7 @@ export async function handleFafWrite(args: unknown): Promise<CallToolResult> {
     // faf_init writes it.
     const { isRootOnlyFafName, projectRootProblem } = await fafCli;
     if (!resolved.exists && isRootOnlyFafName(path.basename(filePath))) {
-      const problem = projectRootProblem(path.dirname(filePath));
+      const problem = projectRootProblem(path.dirname(filePath), filePath);
       if (problem !== null) {
         return {
           content: [{ type: 'text', text: `❌ ${problem} Nothing was written.` }],

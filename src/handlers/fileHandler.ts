@@ -59,7 +59,7 @@ export class PathValidator {
  */
 export const fafReadTool: Tool = {
   name: 'faf_read',
-  description: 'Read content from any file on the local filesystem',
+  description: 'Read a file inside the project folder (the working directory) or the temp folder; with FAF_ALLOWED_ROOTS set, inside those folders instead. Other paths are refused.',
   inputSchema: {
     type: 'object',
     properties: {

@@ -1,7 +1,7 @@
 <!-- faf: grok-faf-mcp | TypeScript | mcp-server | First MCP server for Grok — URL-based AI context, FAST⚡️AF -->
 <!-- faf: doc=readme | canonical=project.faf | score=100 | family=FAF -->
 
-# grok-faf-mcp v2.1 — The New Era Edition
+# grok-faf-mcp v2.3 — The Project Root Edition
 
 <div align="center">
   <img src="https://www.faf.one/orange-smiley.svg" alt="FAF" width="80" />
@@ -27,7 +27,7 @@
 
 [![npm version](https://img.shields.io/npm/v/grok-faf-mcp?color=00CCFF)](https://www.npmjs.com/package/grok-faf-mcp)
 [![Smithery](https://img.shields.io/badge/Smithery-listed-00CCFF)](https://smithery.ai/servers/wolfe-jam/grok-faf-mcp)
-[![FAF Trophy 100%](https://img.shields.io/badge/FAF-%F0%9F%8F%86%20100%25-000000?labelColor=FF6B35)](https://faf.one)
+[![FAF Trophy 100%](https://img.shields.io/badge/FAF-%E2%9C%AA%20100%25-000000?labelColor=FF6B35)](https://faf.one)
 [![CI](https://github.com/Wolfe-Jam/grok-faf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfe-Jam/grok-faf-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![project.faf](https://img.shields.io/badge/project.faf-inside-00D4D4)](https://github.com/Wolfe-Jam/faf)
@@ -39,7 +39,16 @@
 
 **FAF defines. AGENTS.md instructs. AI codes.**
 
-## v2.2.4 — The Instructions Edition
+## v2.3.0 — The Project Root Edition
+
+**faf_init writes a new project.faf only in a project's root folder and offers faf-cli's suggestions for you to confirm; faf-cli 8.17.0 inside.**
+
+- **A new project.faf only in a project root** ([#201](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/201)), as `faf init` writes it, checked before any folder is created. A new folder outside a git repo is fine; a subfolder of a repo without its own manifest is refused, and so are the home folder and `/`. `FAF_ALLOWED_ROOTS` is honoured when set. `faf_write` follows the same rule.
+- **Suggestions to confirm** ([#190](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/190)). After writing project.faf, `faf_init` lists each suggestion faf-cli finds in the repo for the goal and six W's, with its source. None is written; the user confirms each one. The goal is no longer taken from a `description` argument.
+- **faf-cli 8.17.0 inside.** `faf_init` names the project from its own manifest on every stack, writes the build, test and lint commands the repo declares, and types an MCP server `mcp-stateless` or `mcp-database` from its dependencies.
+- **Fixed:** `faf_read`'s description says what it reads: the project folder or the temp folder (or `FAF_ALLOWED_ROOTS`).
+
+### v2.2.4 — The Instructions Edition
 
 **faf_sync keeps your hand-written files, writes the context files it names, and tells you what it couldn't write.** Managed blocks now go through faf-cli's injector, so a hand-written AGENTS.md or CLAUDE.md is never reclaimed; `faf_sync` writes the context files it names, one file at a time, and the reply says what it couldn't write and why.
 
@@ -84,7 +93,7 @@ url = "https://mcpaas.live/grok/mcp/v1"
 
 Restart Grok TUI (or `/mcps r`) to refresh. The hosted endpoint scores always-33 — the same number as the npm package. Tools: `faf_score`, `faf_validate`, `faf_get_tier`, `faf_estimate_tokens`, `faf_analyze` (plus soul/memory ops).
 
-**Smithery:** [wolfe-jam/grok-faf-mcp](https://smithery.ai/servers/wolfe-jam/grok-faf-mcp) — gateway at `https://grok-faf-mcp--wolfe-jam.run.tools`
+**Smithery:** listed at [wolfe-jam/grok-faf-mcp](https://smithery.ai/servers/wolfe-jam/grok-faf-mcp).
 
 **Homebrew (local stdio):**
 
@@ -147,12 +156,16 @@ With .faf     →  Grok already knows. Every session. Forever.
 
 ## One Command, Done Forever
 
-`faf_init` detects your project, creates `project.faf`, and scores it (local stdio server, grok-faf-mcp 2.2.4):
+`faf_init` detects your project, creates `project.faf`, scores it, and lists what it suggests for you to confirm (local stdio server, grok-faf-mcp 2.3.0, on a small Express app):
 
 ```
 ✅ Created project.faf in ~/orders-api (type: backend)
-Score: 47% (always-33)
+Score: 24% (always-33)
 💡 faf_score shows every slot; fill the empty ones to reach ✪ 100%.
+
+1 suggestion for the goal and the six W's (README.md):
+  • project.goal: "A small web API for orders." (from README.md § first paragraph)
+Not written: ask the user to confirm each one.
 ```
 
 What it writes (excerpt):
@@ -161,13 +174,13 @@ What it writes (excerpt):
 faf_version: "3.0"
 project:
   name: orders-api
-  main_language: TypeScript
-  type: backend
+  goal: ""
+  main_language: JavaScript
+  type: backend  # found: backend framework
 stack:
   frontend: slotignored
   backend: Express
   runtime: Node.js
-  build: TypeScript (tsc)
   database: ""
   …
 ```
@@ -196,7 +209,7 @@ Status:  FAST⚡️AF
 
 | Tier | Score | What it means |
 |------|-------|---------------|
-| **🏆 TROPHY** | 100% | Gold Code — AI is optimized |
+| **✪ TROPHY** | 100% | AI is optimized to code |
 | **★ GOLD** | 99%+ | Near-perfect context |
 | **◆ SILVER** | 95%+ | Excellent |
 | **◇ BRONZE** | 85%+ | Strong baseline |
@@ -254,7 +267,7 @@ bunx grok-faf-mcp
 
 | Tool | Purpose |
 |------|---------|
-| `faf_init` | Create project.faf from your project |
+| `faf_init` | Create project.faf in a project's root folder from your project, and list faf-cli's suggestions for the goal and six W's for you to confirm |
 | `faf_score` | AI-readiness score (0-100%) with breakdown |
 | `refresh_faf` | Re-ground on the live `.faf` — re-read + re-score, report drift, return fresh DNA (drift → refresh → re-grounded). **Requested by Grok.** |
 
@@ -278,8 +291,8 @@ bunx grok-faf-mcp
 
 | Tool | Purpose |
 |------|---------|
-| `faf_read` | Read any file |
-| `faf_write` | Write a file inside the project. Never writes `.faf-dna`; replacing an existing `*.faf`, `CLAUDE.md` or `AGENTS.md` needs `overwrite: true` |
+| `faf_read` | Read a file inside the project folder or the temp folder (or `FAF_ALLOWED_ROOTS`) |
+| `faf_write` | Write a file inside the project. Never writes `.faf-dna`; replacing an existing `*.faf`, `CLAUDE.md` or `AGENTS.md` needs `overwrite: true`; a new project.faf only in a project's root folder |
 | `faf_list` | Discover projects with .faf files |
 
 **RAG & Grok-Exclusive**
@@ -370,7 +383,9 @@ sh scripts/run-tests.sh
 
 ---
 
-## Status & known limitations (v2.2)
+## Status & known limitations (v2.3)
+
+v2.3.0 — **The Project Root Edition** — `faf_init` writes a new project.faf only in a project's root folder and offers faf-cli's suggestions for the goal and six W's; `faf_write` follows the same rule. Scoring is unchanged from v2.0.0.
 
 v2.2.0 — **The Instructions Edition** — server instructions in initialize (615 characters) and faf-cli 8.5.0, which detects skills repos. Scoring is unchanged from v2.0.0.
 
@@ -389,7 +404,7 @@ Everything below still applies; operating it honestly means surfacing what's NOT
 > Earlier: v1.6.0 — **The ZEPH Edition** — the ZEPH fast path for re-grounding (`refresh_faf`/`refresh_blend` via Zig→WASM `cascade.wasm`, ~12µs, `USE_ZEPH=1`; `faf-cli` stays canonical, parity locked in CI).
 
 **What is fully supported:**
-- 19 tools on the hosted endpoint (`https://mcpaas.live/grok/mcp/v1` and client-specific routes) — scoring · validation · `refresh_faf` · a content-in `faf_orchestrate_recommendation` · the FRC trio · souls and search. The live list is at `…/grok/mcp/v1/info`.
+- 20 tools on the hosted endpoint (`https://mcpaas.live/grok/mcp/v1` and client-specific routes) — scoring · validation · `refresh_faf` · a content-in `faf_orchestrate_recommendation` · the FRC trio · souls and search. The live list is at `…/grok/mcp/v1/info`.
 - `refresh_faf` and `refresh_fafm` as explicit, callable re-grounding primitives.
 - `refresh_blend` as the baked-in two-intensity refresh (Cmd+R / Cmd+Shift+R analog).
 - `faf_orchestrate_recommendation` — the heavy orchestrator that composes drift signals, recurrence, receipts, and take-a-hint into an advisory recommendation.
@@ -530,7 +545,7 @@ MIT — Free and open source
 <div align="center">
   <p><strong>Built for Grok. Built for Speed. Built Right.</strong></p>
   <p>FAST⚡️AF • First to Ship • Zero Friction</p>
-  <p><strong>Zero drift. Eternal sync. AI optimized.</strong> 🏆</p>
+  <p><strong>Zero drift. Eternal sync. AI optimized.</strong> ✪</p>
 </div>
 
 ---
@@ -540,7 +555,8 @@ MIT — Free and open source
 > **faf-cli** — The original AI-Context CLI. A must-have for every builder.
 
 ```bash
-npx faf-cli auto
+bunx faf auto        # Bun
+npx faf-cli auto     # Node
 ```
 
 **Anthropic MCP [#2759](https://github.com/modelcontextprotocol/servers/pull/2759)** · **IANA Registered:** `application/vnd.faf+yaml` · [faf.one](https://faf.one) · [npm](https://www.npmjs.com/package/faf-cli) · [Talk to my Agent →](https://faf.one/agent)

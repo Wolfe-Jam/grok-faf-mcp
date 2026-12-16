@@ -28,6 +28,8 @@ describe('🏁 WJTTC — npm publish through OIDC', () => {
     expect(node.with['node-version']).toBe('24.x');
     expect(JSON.stringify(job.steps)).toContain('already on npm');
     expect(t).toContain('registry.npmjs.org/grok-faf-mcp/');
+    // a pre-release version never reaches npm's latest
+    expect(t).toContain('case "$PV" in *-*)');
   });
 
   test('every run publishes a tag equal to package.json (a manual retry too), never a prerelease; the registry publish waits for npm', () => {

@@ -13,7 +13,7 @@ const fs = require('fs');
 
 const message = `
 \x1b[32m✓\x1b[0m grok-faf-mcp@${packageJson.version} installed successfully
-  17 MCP tools ready
+  Core tools ready (the full set with FAF_TOOLS=all)
   URL: https://mcpaas.live/grok/mcp/v1
 
 Test in Grok:

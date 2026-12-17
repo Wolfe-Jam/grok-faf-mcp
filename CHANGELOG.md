@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **The unwired `ChampionshipToolHandler`** ([#207](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/207)): the server never loaded it (only `FafToolHandler` is wired), but it shipped in `dist/`. Gone with its helpers and the tests and scripts for it; archived as tag `archive/championship-tool-handler`.
+- **The unwired `ChampionshipToolHandler`** ([#207](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/207)): the server never loaded it (only `FafToolHandler` is wired), but it shipped in `dist/`. Gone with its helpers (including two unused ones in `faf-file-finder.ts`), its tests, the scripts that loaded it, and `test-faf-auto.sh`, which called a `faf_auto` tool grok doesn't have; archived as tag `archive/championship-tool-handler`.
 
 ### Fixed
 

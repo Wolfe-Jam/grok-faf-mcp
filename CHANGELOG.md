@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **The unwired `ChampionshipToolHandler`** ([#207](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/207)): the server never loaded it (only `FafToolHandler` is wired), but it shipped in `dist/`. Gone with its helpers (including two unused ones in `faf-file-finder.ts`), its tests, the scripts that loaded it, and `test-faf-auto.sh`, which called a `faf_auto` tool grok doesn't have; archived as tag `archive/championship-tool-handler`.
+
+### Fixed
+
+- **Help text named tools grok doesn't have** ([#207](https://github.com/Wolfe-Jam/grok-faf-mcp/issues/207)): the `faf_enhance` refusal and `faf_debug`'s quick start now point to faf-cli's `faf auto` and `faf go`, not `faf_auto` / `faf_go`.
+
 ## [2.3.0] - 2026-12-16 — The Project Root Edition
 
 **faf_init writes a new project.faf only in a project's root folder and offers faf-cli's suggestions for you to confirm; faf-cli 8.17.0 inside.**

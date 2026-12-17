@@ -49,8 +49,9 @@ describe('faf_enhance dropped', () => {
     expect(result.isError).toBe(true);
     const text = result.content.map((c) => ('text' in c ? c.text : '')).join('\n');
     expect(text).toContain('silent DNA clobber');
-    expect(text).toContain('faf_auto');
-    expect(text).toContain('faf_go');
+    expect(text).toContain('faf auto');
+    expect(text).toContain('faf go');
+    expect(text).not.toContain('faf_auto');
     expect(text).not.toContain('Grok FAF Enhancement');
   });
 });

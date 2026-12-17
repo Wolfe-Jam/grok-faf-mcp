@@ -87,29 +87,6 @@ export async function findFafFile(directory?: string): Promise<FafFileResult | n
 }
 
 /**
- * Get the path where a new FAF file should be created
- * v3.0.0: ALWAYS returns project.faf (never creates .faf)
- *
- * @param directory - Directory where FAF file will be created
- * @returns Full path to project.faf
- */
-export function getNewFafFilePath(directory?: string): string {
-  const dir = directory || process.cwd();
-  return path.join(dir, 'project.faf');
-}
-
-/**
- * Check if a FAF file exists (either format)
- *
- * @param directory - Directory to check
- * @returns True if any FAF file exists
- */
-export async function hasFafFile(directory?: string): Promise<boolean> {
-  const result = await findFafFile(directory);
-  return result !== null;
-}
-
-/**
  * Get migration suggestion message if needed
  *
  * @param result - Result from findFafFile()

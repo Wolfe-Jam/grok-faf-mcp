@@ -332,8 +332,7 @@ grok-faf-mcp
 ├── src/
 │   ├── server.ts             → MCP server (GrokFafMcpServer)
 │   ├── handlers/
-│   │   ├── championship-tools.ts  → 55+ tool definitions
-│   │   ├── tool-registry.ts       → Visibility filtering (core/advanced)
+│   │   ├── tools.ts               → The live tool set (FafToolHandler)
 │   │   └── engine-adapter.ts      → FAF engine bridge
 │   ├── faf-core/commands/score.ts → faf-cli scoreFafYaml (always-33)
 │   ├── types/                     → Canonical type substrate (1.5)
@@ -379,7 +378,6 @@ sh scripts/run-tests.sh
 | `wjttc-bun` | WJTTC bun-migration + integrity |
 | `rag-system` | RAG query, caching, context retrieval |
 | `security` | Input validation + security guards |
-| `visibility` | Tool visibility (core/advanced filtering) |
 
 ---
 

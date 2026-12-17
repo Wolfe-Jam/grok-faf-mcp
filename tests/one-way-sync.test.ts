@@ -10,7 +10,6 @@ import { tmpdir } from 'os';
 import { GrokFafMcpServer } from '../src/server.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { TOOL_REGISTRY } from '../src/types/tool-visibility';
 
 const FAF = 'faf_version: 2.5.0\nproject:\n  name: One Way Demo\n  goal: ship\n  main_language: TypeScript\n';
 const TWO_WAY = /bi-?directional|two-way|↔/i;
@@ -41,13 +40,6 @@ describe('one-way sync (#164)', () => {
   test('no listed tool claims two-way sync', async () => {
     const { tools } = await client.listTools();
     for (const t of tools) expect(`${t.name}: ${t.description}`).not.toMatch(TWO_WAY);
-  });
-
-  test('registry descriptions for faf_sync and faf_bi_sync say one way', () => {
-    for (const name of ['faf_sync', 'faf_bi_sync']) {
-      expect(TOOL_REGISTRY[name].description).not.toMatch(TWO_WAY);
-      expect(TOOL_REGISTRY[name].description).toMatch(/one way/);
-    }
   });
 
   test('faf_bi_sync (old name) still works, writes CLAUDE.md, leaves project.faf as it was', async () => {

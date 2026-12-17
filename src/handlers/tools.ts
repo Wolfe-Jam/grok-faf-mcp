@@ -1860,7 +1860,7 @@ export class FafToolHandler {
     return {
       content: [{
         type: 'text',
-        text: 'faf_enhance was removed. AI rewrite of a filled project.faf was a silent DNA clobber. Fill stays on faf_auto (sourced from the repo) and faf_go (human). Same drop as faf-cli and claude-faf-mcp.'
+        text: 'faf_enhance was removed. AI rewrite of a filled project.faf was a silent DNA clobber. Fill stays on faf-cli: faf auto (sourced from the repo) and faf go (human). Same drop as faf-cli and claude-faf-mcp.'
       }],
       isError: true
     };
@@ -2097,7 +2097,7 @@ ${debugInfo.permissions.fafError ? `   FAF Error: ${debugInfo.permissions.fafErr
 💡 Quick Start:
    1. If FAF CLI not found: npm install -g faf-cli
    2. If .faf file missing: use faf_init tool
-   3. For empty slots: faf_auto (sourced) or faf_go (human) — no silent rewrite
+   3. For empty slots: faf-cli's faf auto (sourced) or faf go (human) — no silent rewrite
 `;
       
       return {
